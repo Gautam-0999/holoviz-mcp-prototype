@@ -1,13 +1,22 @@
-from fastmcp import FastMCP
+import asyncio
 
-mcp = FastMCP("holoviz-demo")
+from fastmcp import Client
 
-
-@mcp.tool
-def add(a: int, b: int) -> int:
-    """Add two numbers."""
-    return a + b
+from mcp_demo import mcp
 
 
-if __name__ == "__main__":
-    mcp.run()
+async def main():
+    async with Client(mcp) as client:
+        tools = await client.list_tools()
+        print([t.name for t in tools])
+
+        total = await client.call_tool("add", {"a": 2, "b": 3})
+        print(total.data)
+
+        chart = await client.call_tool(
+            "make_chart", {"values": [1, 3, 2, 5, 4], "title": "Demo"}
+        )
+        print(chart.data)
+
+
+asyncio.run(main())
