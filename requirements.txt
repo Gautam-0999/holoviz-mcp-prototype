@@ -1,0 +1,4 @@
+fastmcp
+panel
+hvplot
+pandas
