@@ -7,6 +7,8 @@ from fastmcp import FastMCP
 
 mcp = FastMCP("holoviz-demo")
 
+CHART_PATH = Path("chart.html")
+
 
 @mcp.tool
 def add(a: int, b: int) -> int:
@@ -21,9 +23,17 @@ def make_chart(values: list[float], title: str = "Chart") -> str:
         raise ValueError("values must not be empty")
     df = pd.DataFrame({"value": values})
     plot = df.hvplot.line(y="value", title=title)
-    path = Path("chart.html").resolve()
+    path = CHART_PATH.resolve()
     hvplot.save(plot, str(path))
     return str(path)
+
+
+@mcp.resource("chart://latest", mime_type="text/html")
+def latest_chart() -> str:
+    """Return the HTML of the chart most recently saved by make_chart."""
+    if not CHART_PATH.exists():
+        raise FileNotFoundError("No chart yet: call make_chart first")
+    return CHART_PATH.read_text(encoding="utf-8")
 
 
 if __name__ == "__main__":
