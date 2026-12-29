@@ -3,11 +3,13 @@ from pathlib import Path
 import hvplot
 import hvplot.pandas  # noqa: F401  (registers the .hvplot accessor on DataFrames)
 import pandas as pd
+import panel as pn
 from fastmcp import FastMCP
 
 mcp = FastMCP("holoviz-demo")
 
 CHART_PATH = Path("chart.html")
+DASHBOARD_PATH = Path("dashboard.html")
 
 
 @mcp.tool
@@ -25,6 +27,26 @@ def make_chart(values: list[float], title: str = "Chart") -> str:
     plot = df.hvplot.line(y="value", title=title)
     path = CHART_PATH.resolve()
     hvplot.save(plot, str(path))
+    return str(path)
+
+
+@mcp.tool
+def make_dashboard(values: list[float], title: str = "Dashboard") -> str:
+    """Save a Panel layout (slider + line chart) as HTML and return the file path."""
+    if not values:
+        raise ValueError("values must not be empty")
+    df = pd.DataFrame({"value": values})
+    slider = pn.widgets.IntSlider(
+        name="Points shown", start=1, end=len(df), value=len(df)
+    )
+
+    def plot(n):
+        return df.iloc[:n].hvplot.line(y="value", title=title)
+
+    layout = pn.Column(slider, pn.bind(plot, n=slider))
+    path = DASHBOARD_PATH.resolve()
+    # embed=True pre-renders every slider position so the file works offline
+    layout.save(str(path), embed=True)
     return str(path)
 
 

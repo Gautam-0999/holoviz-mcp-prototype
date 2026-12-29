@@ -18,6 +18,11 @@ async def main():
         )
         print(chart.data)
 
+        dash = await client.call_tool(
+            "make_dashboard", {"values": [1, 3, 2, 5, 4], "title": "Demo"}
+        )
+        print(dash.data)
+
         resources = await client.list_resources()
         print([str(r.uri) for r in resources])
         html = await client.read_resource("chart://latest")
