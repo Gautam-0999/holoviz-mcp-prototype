@@ -18,5 +18,10 @@ async def main():
         )
         print(chart.data)
 
+        resources = await client.list_resources()
+        print([str(r.uri) for r in resources])
+        html = await client.read_resource("chart://latest")
+        print(html[0].text[:60])
+
 
 asyncio.run(main())
